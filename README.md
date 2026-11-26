@@ -1,13 +1,14 @@
 # PRAXO-CORE for V
 
-V is a native Core implementation with source tag `v/v0.6.0`. It passes all
+V is a native Core implementation with source tag `v/v0.8.0`. It passes all
 eleven shared vector groups with `V 0.5.2` and includes the native
 agent loop, context compaction, memory store, path policy, checkpoint
 allowlist, and tool-call parsing. Tool selection, PII redaction, structured
 output, and call limits are opt-in in the agent. Vector
 coverage does not establish full Core parity or production readiness.
 
-The Core does not call Go or another language runtime. It includes non-streaming
+The Core does not call Go or another language runtime. It includes streaming
+OpenAI-compatible and non-streaming
 OpenAI-compatible, Anthropic, and Gemini model adapters, an OpenTelemetry event
 sink, a retriever seam, and synchronous subagent delegation; plugin hosts remain
 outside the declared Core scope.
@@ -19,7 +20,7 @@ outside the declared Core scope.
 - [Examples](https://github.com/axisvela/praxo-core/tree/main/language/v/examples): runnable language-specific examples.
 - Coding-agent contract: [docs/getting-started/coding-agents.md](https://github.com/axisvela/praxo-core/blob/main/docs/getting-started/coding-agents.md)
 - Registry: [VPM (pending)](https://github.com/axisvela/praxo-core-v)
-- Community: [X](https://x.com/axisvela) · [Weibo](https://weibo.com/u/1936025761)
+- Community: [X](https://x.com/axisvela) · [Weibo](https://weibo.com/u/1936025761) · [LinkedIn](https://www.linkedin.com/company/axisvela/) · [Facebook](https://www.facebook.com/profile.php?id=61596905732406) · [YouTube](https://www.youtube.com/@axisvela) · [Discord](https://discord.com/channels/1575163993767809064/1575164343148875977) · [GitHub Discussions](https://github.com/axisvela/praxo-core/discussions) · [GitHub Issues](https://github.com/axisvela/praxo-core/issues) · [Documentation](https://axisvela.github.io/praxo-core/) · [Architect](https://axisvela.architect.pub)
 
 ## Build And Test
 
@@ -56,13 +57,24 @@ assert praxo.validate_schema(schema, praxo.parse_json('"aaa"') or { panic(err) }
 
 Public declarations are inventoried in [`api/0.4.0.txt`](api/0.4.0.txt).
 
+## Representative Flows
+
+- [Representative chain](language/go/examples/representative-chain/): deterministic MCP
+  record, final-argument authorization, child delegation, OTel/Harmovela events,
+  and an edited denial with zero effects.
+- [Advanced delegation](language/go/examples/advanced-delegation/): application-level
+  parent/child scope plus six governance negative checks.
+
 ## OpenAI-Compatible Adapter
 
-`openai_compatible` and `openai_compatible_with_options` build a non-streaming
-adapter over the native model seam. It posts to `{base_url}/chat/completions`
-and maps assistant content, tool calls, and token usage. Supply `transport` to
-run without network access; it receives `(base_url, api_key, path, payload)` and
-returns decoded JSON.
+`openai_compatible` and `openai_compatible_with_options` build an adapter over
+the native model seam. It posts to `{base_url}/chat/completions` and maps
+assistant content, tool calls, and token usage. Supply `transport` to run
+without network access; it receives `(base_url, api_key, path, payload)` and
+returns decoded JSON. `generate_stream` adds `stream: true`, parses SSE, and
+reassembles content, fragmented tool calls, and usage. Inject
+`stream_transport` returning raw SSE text, or set `streaming` and `on_delta`
+on the agent options.
 
 ```v
 adapter := praxo.openai_compatible_with_options('https://api.example.com/v1',
@@ -74,7 +86,7 @@ model := praxo.openai_compatible_model(adapter)
 ```
 
 Provider HTTP failures return code `PROVIDER_HTTP`; invalid tool-argument JSON
-returns `PROVIDER_JSON`. Streaming is not implemented.
+returns `PROVIDER_JSON`; truncated or malformed streams return `MODEL_STREAM`.
 
 ## Anthropic and Gemini Adapters
 
@@ -83,7 +95,8 @@ returns `PROVIDER_JSON`. Streaming is not implemented.
 `{base_url}/v1beta/models/{model}:generateContent` with `x-goog-api-key`. Both
 map system messages, tools, tool calls, tool results, and token usage over the
 injected `ProviderTransport`; it receives `(base_url, path, payload, headers)`
-and returns decoded JSON. Streaming is not implemented.
+and returns decoded JSON. `generate_stream` reassembles Anthropic and Gemini SSE through an
+injected `stream_transport`.
 
 ```v
 claude := praxo.anthropic_compatible_with_options('https://api.anthropic.com',
@@ -132,7 +145,7 @@ fails with `AGENT_INTERRUPT_DECISION_INVALID`. Interrupts emit
 Edits are reauthorized through `policy_action`, which receives the full
 `Action` including `tool_name` and `arguments`. The legacy `policy` hook still
 receives only the action kind. See
-[`examples/hitl/`](examples/hitl/) for an approve and edit-denial run.
+[`language/go/examples/hitl/`](language/go/examples/hitl/) for an approve and edit-denial run.
 
 ```v
 fn generate(req praxo.Request) !praxo.Response {

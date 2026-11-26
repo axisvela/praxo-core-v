@@ -8,20 +8,20 @@
 
 - package: `praxo-core`
 - registry: [VPM (pending)](https://github.com/axisvela/praxo-core-v)
-- source_version: `0.6.0`
+- source_version: `0.8.0`
 - published_version: `0.1.2`
 - install_published: `v install praxo-core`
 - install_source: `v install praxo-core`
-- source_tag: `v/v0.6.0`
+- source_tag: `v/v0.8.0`
 - tier: Core
 - contract: `SPEC_VERSION` `0.2.0`
 - documentation: https://axisvela.github.io/praxo-core/languages/v/
 
 ## Capabilities and Status
 
-- OpenAI-compatible model: native (`praxo.openaicompat`; verified with V 0.5.2 and `x.json2`)
-- Anthropic model: native (transport seam) (`anthropic_compatible`; caller supplies `ProviderTransport`)
-- Gemini model: native (transport seam) (`gemini_compatible`; caller supplies `ProviderTransport`)
+- OpenAI-compatible model: native (`praxo.openaicompat`; verified with V 0.5.2 and `x.json2`; SSE streaming reassembly)
+- Anthropic model: native (transport seam) (`anthropic_compatible`; caller supplies `ProviderTransport`; `generate_stream` reassembles Anthropic SSE)
+- Gemini model: native (transport seam) (`gemini_compatible`; caller supplies `ProviderTransport`; `generate_stream` reassembles Gemini SSE)
 - MCP client: native (transport seam) (`praxo.mcp`; caller supplies `McpTransport`)
 - Harmovela sink: native (`harmovela_sink`; verified with V 0.5.2 and `x.json2`)
 - OpenTelemetry sink: native (transport seam) (`new_otel_sink`; caller supplies `OtelTransport`)
@@ -35,12 +35,21 @@
 - Markdown entry: `llms.md`
 - Compact entry: `llms.txt`
 - [Examples](https://github.com/axisvela/praxo-core/tree/main/language/v/examples): runnable language-specific examples.
+- [Scenario tutorials](https://github.com/axisvela/praxo-core/tree/main/language/v/Tutorial): scenario-oriented tutorials.
 - Coding-agent contract: ../../docs/getting-started/coding-agents.md
 
 ## Community
 
 - X: <https://x.com/axisvela>
 - Weibo: <https://weibo.com/u/1936025761>
+- LinkedIn: <https://www.linkedin.com/company/axisvela/>
+- Facebook: <https://www.facebook.com/profile.php?id=61596905732406>
+- YouTube: <https://www.youtube.com/@axisvela>
+- Discord: <https://discord.com/channels/1575163993767809064/1575164343148875977>
+- GitHub Discussions: <https://github.com/axisvela/praxo-core/discussions>
+- GitHub Issues: <https://github.com/axisvela/praxo-core/issues>
+- Documentation: <https://axisvela.github.io/praxo-core/>
+- Architect: <https://axisvela.architect.pub>
 
 ## Boundaries
 
