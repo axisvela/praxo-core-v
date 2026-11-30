@@ -1,13 +1,12 @@
 # PRAXO-CORE V Registry Introduction
 
-**Status:** split repository; VPM submission pending. Source version `0.8.0`, source
-tag `v/v0.8.0`. Published registry version: `0.1.2`. Registry
-pages are release snapshots; verify the published version before relying on a
-feature.
-
 ## Positioning
 
-V is a native Core implementation with source tag `v/v0.7.0`. It passes all eleven shared vector groups with `V 0.5.2` and includes the native agent loop, context compaction, memory store, path policy, checkpoint allowlist, and tool-call parsing. Tool selection, PII redaction, structured output, and call limits are opt-in in the agent. Vector coverage does not establish full Core parity or production readiness.
+PRAXO-CORE (also written praxocore) provides an embeddable, MIT-licensed agent framework for V, with tool calling, policy hooks, human-in-the-loop approval, checkpoints, and execution events. Use the language-specific scope and verification evidence below; a package listing does not establish Go feature parity or production readiness.
+
+**Status:** source tag v/v0.9.0; VPM pending. Source version `0.9.0`, source
+tag `v/v0.9.0`. Published registry version: not published. Registry
+pages are release snapshots; verify the published version before relying on a feature.
 
 ## Package
 
@@ -15,14 +14,43 @@ V is a native Core implementation with source tag `v/v0.7.0`. It passes all elev
 | --- | --- |
 | Package | `praxo-core` |
 | Registry | [VPM (pending)](https://github.com/axisvela/praxo-core-v) |
-| Source version | `0.8.0` |
-| Published registry version | `0.1.2` |
-| Install (published) | `v install praxo-core` |
-| Install (source/release prepared) | `v install praxo-core` |
-| Source tag | `v/v0.8.0` |
+| Source version | `0.9.0` |
+| Published registry version | not published |
+| Install (published) | not published |
+| Install (source/release prepared) | `Source checkout: language/v (see README build instructions)` |
+| Source tag | `v/v0.9.0` |
 | Tier | Core |
 | Contract | `SPEC_VERSION` `0.2.0` |
 | Documentation | https://axisvela.github.io/praxo-core/languages/v/ |
+
+## Get Started
+
+Follow the [language README](https://axisvela.github.io/praxo-core/languages/v/) for runtime prerequisites,
+installation, a first run, and local verification. The package table distinguishes
+published installation from source builds; a pending registry is not available.
+
+## Examples, Tutorials, and Applications
+
+- [Examples](https://github.com/axisvela/praxo-core/tree/main/language/v/examples): runnable language-specific examples; see each README for prerequisites and verification.
+
+### Scenario tutorials
+
+- [production-scheduling](https://github.com/axisvela/praxo-core/tree/main/language/v/Tutorial/production-scheduling): A bounded first slice of [IN-02](https://axisvela.github.io/praxo-core/getting-started/agent-scenarios/), not an APS/MES integration. It reads a fixed job queue, computes a deterministic priority order, and drafts review-only MES/AGV instructions. This uses the source V Core; no network, credentials or packages beyond V are required.
+- [release-preflight](https://github.com/axisvela/praxo-core/tree/main/language/v/Tutorial/release-preflight): A local release-planning tutorial in native V. It reads `app.json` from a bounded temporary directory, validates required fields, semantic-version shape and the entry allowlist, then lets the Agent choose a review branch from the actual check result. It never deploys, installs tools or executes model-provided commands.
+
+### Reference applications
+
+No accepted end-to-end reference application is recorded for this language yet.
+
+Application source is not end-to-end portfolio acceptance; read each README for scope and evidence.
+
+- [Tutorial plan](https://axisvela.github.io/praxo-core/getting-started/tutorial-plan/) ([中文](https://axisvela.github.io/praxo-core/zh-CN/getting-started/tutorial-plan/)): delivery standards and the [reference application portfolio](https://axisvela.github.io/praxo-core/project/planning/roadmap/#reference-application-portfolio).
+- [100 candidate agent scenarios](https://axisvela.github.io/praxo-core/getting-started/agent-scenarios/) ([中文](https://axisvela.github.io/praxo-core/zh-CN/getting-started/agent-scenarios/)): candidate business goals and their existing related slices.
+- [Unified Tutorial Catalog](https://axisvela.github.io/praxo-core/getting-started/tutorial-catalog/) ([中文](https://axisvela.github.io/praxo-core/zh-CN/getting-started/tutorial-catalog/)): cross-language tutorials, examples, and reference-application paths.
+- [llms.txt](llms.txt): compact machine-readable entry for this language.
+- [llms.md](llms.md): Markdown version of the same entry.
+- [Coding-agent contract](../../docs/getting-started/coding-agents.md): explicit
+  scope, final-argument authorization, denial tests, and verification commands.
 
 ## Capabilities and Status
 
@@ -37,14 +65,17 @@ V is a native Core implementation with source tag `v/v0.7.0`. It passes all elev
 | Subagent delegation | native (synchronous seam) | `SubagentManager.run`; no asynchronous manager |
 | Retriever | native | `Document`, `Retriever`, `FuncRetriever`, `retrieve_documents` |
 
-## Coding-agent entry
+## Boundaries
 
-- [Examples](https://github.com/axisvela/praxo-core/tree/main/language/v/examples): runnable language-specific examples.
-- [Scenario tutorials](https://github.com/axisvela/praxo-core/tree/main/language/v/Tutorial): scenario-oriented tutorials.
-- [llms.txt](llms.txt): compact machine-readable entry for this language.
-- [llms.md](llms.md): Markdown version of the same entry.
-- [Coding-agent contract](../../docs/getting-started/coding-agents.md): explicit
-  scope, final-argument authorization, denial tests, and verification commands.
+- PRAXO-CORE is an embeddable, MIT-licensed execution kernel, not a hosted
+  model, workflow engine, identity provider, or safety controller.
+- Do not infer exactly-once execution, complete sandbox isolation, production
+  security certification, live-provider behavior, or physical safety from this
+  package.
+- Check the registry page and source tag for the exact version; source READMEs
+  and canonical documentation may be newer than a published registry page.
+- Reference application sources are not end-to-end portfolio acceptance. See each
+  README and the [verification evidence](https://axisvela.github.io/praxo-core/project/evaluation/verification-evidence/).
 
 ## Community
 
@@ -58,13 +89,3 @@ V is a native Core implementation with source tag `v/v0.7.0`. It passes all elev
 - GitHub Issues: <https://github.com/axisvela/praxo-core/issues>
 - Documentation: <https://axisvela.github.io/praxo-core/>
 - Architect: <https://axisvela.architect.pub>
-
-## Boundaries
-
-- PRAXO-CORE is an embeddable, MIT-licensed execution kernel, not a hosted
-  model, workflow engine, identity provider, or safety controller.
-- Do not infer exactly-once execution, complete sandbox isolation, production
-  security certification, live-provider behavior, or physical safety from this
-  package.
-- Check the registry page and source tag for the exact version; source READMEs
-  and canonical documentation may be newer than a published registry page.
