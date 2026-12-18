@@ -1,5 +1,22 @@
 # V Core Release Notes
 
+## Unreleased
+
+## 0.14.0 - 2026-12-18
+
+Source tag `v/v0.14.0`.
+
+- Resolve path links, terminate plugin groups, bound HTTP/MCP reads, reject redirects, and compare HTTP budget counters as u64.
+
+## 0.13.0 - 2026-12-13
+
+Source tag `v/v0.13.0`.
+
+- Preflight experimental portable-config extensions before installing them, and
+  add optional failure cleanup for already activated values. Cleanup errors do
+  not replace the primary diagnostic; final teardown remains host-owned.
+- No stable API or active wire contract change.
+
 ## 0.12.0 - 2026-12-12
 
 Source tag `v/v0.12.0`. Bound to released `SPEC_VERSION` `0.3.0`.
