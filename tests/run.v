@@ -26,10 +26,16 @@ __global (
 	shared_hint_credential_env string
 	shared_hint_timeout_ms int
 	shared_extension_events []string
+	pii_captured []praxo.Event
+	tool_spec_seen []praxo.ToolSpec
 )
 
 fn candidate_capture_event(event praxo.Event) ! {
 	candidate_captured << event
+}
+
+fn pii_capture_event(event praxo.Event) ! {
+	pii_captured << event
 }
 
 fn candidate_failing_event(event praxo.Event) ! {
@@ -94,6 +100,19 @@ fn test_jsonschema() {
 	assert array_errors.len == 2
 	assert array_errors[0].path == '$[0].values[1]'
 	assert array_errors[1].path == '$[1].values'
+	untyped := praxo.parse_json('{"enum":["a",null,{"x":1},[1]]}') or { panic(err) }
+	assert praxo.validate_schema(untyped, json2.Any('a')).len == 0
+	assert praxo.validate_schema(untyped, json2.null).len == 0
+	assert praxo.validate_schema(untyped, praxo.parse_json('{"x":1.0}') or { panic(err) }).len == 0
+	assert praxo.validate_schema(untyped, praxo.parse_json('[1.0]') or { panic(err) }).len == 0
+	assert praxo.validate_schema(untyped, json2.Any('b')).len == 1
+	empty_enum := praxo.parse_json('{"enum":[]}') or { panic(err) }
+	assert praxo.validate_schema(empty_enum, json2.Any('b')).len == 0
+	number_enum := praxo.parse_json('{"type":"number","enum":[1]}') or { panic(err) }
+	assert praxo.validate_schema(number_enum, json2.Any(1.0)).len == 0
+	assert praxo.validate_schema(number_enum, json2.Any(true)).len == 1
+	object_enum := praxo.parse_json('{"type":"object","enum":[{"x":1}]}') or { panic(err) }
+	assert praxo.validate_schema(object_enum, praxo.parse_json('{"x":1.0}') or { panic(err) }).len == 0
 }
 
 fn test_plugin() {
@@ -183,6 +202,30 @@ fn test_context() {
 	assert output.len == 3
 }
 
+fn tool_spec_capture(request praxo.Request) !praxo.Response {
+	tool_spec_seen = request.tools.clone()
+	return praxo.response(praxo.message_assistant('done', []praxo.ToolCall{}),
+		praxo.usage(0, 0))
+}
+
+fn test_tool_spec_provider() {
+	tool_spec_seen = []praxo.ToolSpec{}
+	model := praxo.callback_model(tool_spec_capture)
+	mut tool := praxo.func_tool('custom', 'Custom')
+	tool.parameters = {'type': json2.Any('object')}
+	tool.risk = 'read'
+	mut options := praxo.agent_options(model)
+	options.tools = [tool]
+	result := praxo.run_agent(options, praxo.session('s1', []praxo.Message{}), 'go') or {
+		panic(err)
+	}
+	assert result.output == 'done'
+	assert tool_spec_seen.len == 1
+	assert tool_spec_seen[0].name == 'custom'
+	assert (tool_spec_seen[0].parameters['type'] or { json2.Any('') }).str() == 'object'
+	assert tool_spec_seen[0].risk == 'read'
+}
+
 fn test_pii() {
 	assert praxo.pii_redact('email a@b.com') == 'email [REDACTED:email]'
 	assert praxo.pii_redact('ssn 123-45-6789') == 'ssn [REDACTED:ssn]'
@@ -191,6 +234,29 @@ fn test_pii() {
 	assert praxo.pii_redact('call 415-555-2671') == 'call [REDACTED:phone]'
 	assert praxo.pii_redact('call +1 (415) 555-2671.') == 'call [REDACTED:phone].'
 	assert praxo.pii_redact('version 1.2.3') == 'version 1.2.3'
+	pii_captured = []praxo.Event{}
+	target := &praxo.Sink{handler: pii_capture_event}
+	mut sink := praxo.pii_redacted_sink(target)
+	original := praxo.Event{
+		kind: 'tool.call'
+		session_id: 's1'
+		run_id: 'r1'
+		data: json2.Any({
+			'email': json2.Any('a@b.com')
+			'nested': json2.Any({
+				'ssn': json2.Any('123-45-6789')
+			})
+		})
+	}
+	sink.emit(original)
+	assert pii_captured.len == 1
+	assert pii_captured[0].kind == 'tool.call'
+	assert pii_captured[0].session_id == 's1'
+	assert pii_captured[0].run_id == 'r1'
+	assert (praxo.get_string(pii_captured[0].data, 'email') or { '' }) == '[REDACTED:email]'
+	nested := praxo.get_object(pii_captured[0].data, 'nested')
+	assert (praxo.get_string(nested, 'ssn') or { '' }) == '[REDACTED:ssn]'
+	assert (praxo.get_string(original.data, 'email') or { '' }) == 'a@b.com'
 }
 
 fn test_agent() {
@@ -1081,6 +1147,56 @@ fn test_mcp() {
 	value := client.call_tool('echo', map[string]json2.Any{}) or { panic(err) }
 	assert (praxo.as_string(value) or { '' }) == 'ok'
 	client.close()
+}
+
+fn test_plugin_process() {
+	python := os.find_abs_path_of_executable('python3') or {
+		os.find_abs_path_of_executable('python') or { 'python' }
+	}
+	mut fixture := 'language/v/tests/fixtures/process_plugin.py'
+	if !os.exists(fixture) {
+		fixture = 'tests/fixtures/process_plugin.py'
+	}
+	mut host := praxo.start_plugin_process(praxo.PluginProcessConfig{
+		plugin_id: 'com.example.echo'
+		path: python
+		args: [fixture]
+		invoke_timeout: 2 * time.second
+		grace_period: 2 * time.second
+	}) or { panic(err) }
+	path_value := host.invoke('tool.provider', 'env', 'PATH'.bytes()) or { panic(err) }
+	assert path_value.len == 0
+	token_value := host.invoke('tool.provider', 'env', 'PRAXOVELA_PLUGIN_TOKEN'.bytes()) or { panic(err) }
+	assert token_value.len > 0
+	host.stop()
+	mut explicit_host := praxo.start_plugin_process(praxo.PluginProcessConfig{
+		plugin_id: 'com.example.echo'
+		path: python
+		args: [fixture]
+		env: { 'PRAXO_TEST_ENV': 'replaced' }
+		invoke_timeout: 2 * time.second
+		grace_period: 2 * time.second
+	}) or { panic(err) }
+	value := explicit_host.invoke('tool.provider', 'env', 'PRAXO_TEST_ENV'.bytes()) or { panic(err) }
+	assert value == 'replaced'.bytes()
+	parent := explicit_host.invoke('tool.provider', 'env', 'PATH'.bytes()) or { panic(err) }
+	assert parent.len == 0
+	explicit_host.stop()
+	mut slow_host := praxo.start_plugin_process(praxo.PluginProcessConfig{
+		plugin_id: 'com.example.echo'
+		path: python
+		args: [fixture]
+		invoke_timeout: 200 * time.millisecond
+		grace_period: 200 * time.millisecond
+	}) or { panic(err) }
+	mut timed_out := false
+	_ := slow_host.invoke('tool.provider', 'block', []) or {
+		timed_out = err.msg().contains('TIMEOUT')
+		[]u8{}
+	}
+	assert timed_out
+	assert !slow_host.active
+	slow_host.stop()
 }
 
 fn allow_all_policy(_kind string) bool {
@@ -2615,6 +2731,7 @@ fn main() {
 	test_checkpoint()
 	test_path_normalization()
 	test_context()
+	test_tool_spec_provider()
 	test_pii()
 	test_agent()
 	test_run_ids()
@@ -2660,5 +2777,6 @@ fn main() {
 	test_retriever()
 	test_delegation()
 	test_mcp()
+	test_plugin_process()
 	println('v tests passed')
 }
