@@ -4,8 +4,8 @@
 
 PRAXO-CORE (also written praxocore) provides an embeddable, MIT-licensed agent framework for V, with tool calling, policy hooks, human-in-the-loop approval, checkpoints, and execution events. Use the language-specific scope and verification evidence below; a package listing does not establish Go feature parity or production readiness.
 
-**Status:** published on VPM. Current version `0.17.0`, source
-tag `v/v0.17.0`. Registry pages are release snapshots; verify
+**Status:** published on VPM. Current version `0.18.0`, source
+tag `v/v0.18.0`. Registry pages are release snapshots; verify
 the installed package version before relying on a feature.
 
 ## Package
@@ -14,10 +14,10 @@ the installed package version before relying on a feature.
 | --- | --- |
 | Package | `axisvela.praxocore` |
 | Registry | [VPM](https://vpm.vlang.io/packages/axisvela.praxocore) |
-| Version | `0.17.0` |
+| Version | `0.18.0` |
 | Install | `v install axisvela.praxocore` |
 | Install (source/release prepared) | `Source checkout: language/v (see README build instructions)` |
-| Source tag | `v/v0.17.0` |
+| Source tag | `v/v0.18.0` |
 | Tier | Core |
 | Contract | `SPEC_VERSION` `0.3.0` |
 | Documentation | https://axisvela.github.io/praxo-core/languages/v/ |
@@ -61,7 +61,7 @@ Application source is not end-to-end portfolio acceptance; read each README for 
 | Gemini model | native (transport seam) | `gemini_compatible`; caller supplies `ProviderTransport`; `generate_stream` reassembles Gemini SSE |
 | MCP client | native (transport seam) | `praxo.mcp`; caller supplies `McpTransport` |
 | Harmovela sink | native | `harmovela_sink`; verified with V 0.5.2 and `x.json2` |
-| OpenTelemetry sink | native (transport seam) | `new_otel_sink`; caller supplies `OtelTransport` |
+| OpenTelemetry sink | native (transport seam) | `new_otel_sink` and `new_otel_metrics`; caller supplies `OtelTransport` |
 | Subagent delegation | native (synchronous seam) | `SubagentManager.run`; no asynchronous manager |
 | Retriever | native | `Document`, `Retriever`, `FuncRetriever`, `retrieve_documents` |
 

@@ -8,10 +8,10 @@ This is a language-specific discovery entry, not a guarantee of indexing or adop
 
 - package: `axisvela.praxocore`
 - registry: [VPM](https://vpm.vlang.io/packages/axisvela.praxocore)
-- version: `0.17.0`
+- version: `0.18.0`
 - install: `v install axisvela.praxocore`
 - install_source: `Source checkout: language/v (see README build instructions)`
-- source_tag: `v/v0.17.0`
+- source_tag: `v/v0.18.0`
 - tier: Core
 - contract: `SPEC_VERSION` `0.3.0`
 - documentation: https://axisvela.github.io/praxo-core/languages/v/
@@ -48,7 +48,7 @@ Application source is not end-to-end portfolio acceptance; read each README for 
 - Gemini model: native (transport seam) (`gemini_compatible`; caller supplies `ProviderTransport`; `generate_stream` reassembles Gemini SSE)
 - MCP client: native (transport seam) (`praxo.mcp`; caller supplies `McpTransport`)
 - Harmovela sink: native (`harmovela_sink`; verified with V 0.5.2 and `x.json2`)
-- OpenTelemetry sink: native (transport seam) (`new_otel_sink`; caller supplies `OtelTransport`)
+- OpenTelemetry sink: native (transport seam) (`new_otel_sink` and `new_otel_metrics`; caller supplies `OtelTransport`)
 - Subagent delegation: native (synchronous seam) (`SubagentManager.run`; no asynchronous manager)
 - Retriever: native (`Document`, `Retriever`, `FuncRetriever`, `retrieve_documents`)
 
