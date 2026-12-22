@@ -1,6 +1,6 @@
 # PRAXO-CORE V Framework Implementation
 
-V is a native Core implementation with source tag `v/v0.18.0`, bound to released
+V is a native Core implementation with source tag `v/v0.19.0`, bound to released
 `SPEC_VERSION` `0.3.0`. It passes all eleven shared vector groups with `V 0.5.2`
 and includes the native agent loop, context compaction, memory store, path
 policy, checkpoint allowlist, and tool-call parsing. Tool selection, PII
@@ -119,6 +119,8 @@ model := praxo.openai_compatible_model(adapter)
 
 Provider HTTP failures return code `PROVIDER_HTTP`; invalid tool-argument JSON
 returns `PROVIDER_JSON`; truncated or malformed streams return `MODEL_STREAM`.
+Default HTTP transports reject redirects, enforce response size budgets, honor
+configured timeouts, and do not automatically retry requests.
 
 ## Anthropic and Gemini Adapters
 
